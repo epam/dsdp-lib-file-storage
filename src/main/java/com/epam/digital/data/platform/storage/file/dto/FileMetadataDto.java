@@ -18,7 +18,6 @@
 package com.epam.digital.data.platform.storage.file.dto;
 
 
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
@@ -29,12 +28,17 @@ import java.util.Map;
 import java.util.Objects;
 
 @Data
-@AllArgsConstructor
 public class FileMetadataDto {
 
   private Long contentLength;
   private String contentType;
   private Map<String, String> userMetadata = new LinkedHashMap<>();
+
+  public FileMetadataDto(Long contentLength, String contentType, Map<String, String> userMetadata) {
+    this.contentLength = contentLength;
+    this.contentType = contentType;
+    this.userMetadata = new LinkedHashMap<>(Objects.requireNonNullElseGet(userMetadata, LinkedHashMap::new));
+  }
 
   public FileMetadataDto(String contentType, Map<String, String> userMetadata) {
     this.contentType = contentType;
@@ -43,14 +47,20 @@ public class FileMetadataDto {
 
   @Builder
   public FileMetadataDto(Long contentLength, String contentType, String id, String checksum,
-      String filename, String fieldName, String formKey) {
+                         String filename, String fieldName, String formKey) {
     this.contentLength = contentLength;
     this.contentType = contentType;
-    userMetadata.put(UserMetadataHeaders.ID.getValue(), id);
-    userMetadata.put(UserMetadataHeaders.CHECKSUM.getValue(), checksum);
-    userMetadata.put(UserMetadataHeaders.FILENAME.getValue(), filename);
-    userMetadata.put(UserMetadataHeaders.FIELD_NAME.getValue(), fieldName);
-    userMetadata.put(UserMetadataHeaders.FORM_KEY.getValue(), formKey);
+    putIfNotNull(UserMetadataHeaders.ID, id);
+    putIfNotNull(UserMetadataHeaders.CHECKSUM, checksum);
+    putIfNotNull(UserMetadataHeaders.FILENAME, filename);
+    putIfNotNull(UserMetadataHeaders.FIELD_NAME, fieldName);
+    putIfNotNull(UserMetadataHeaders.FORM_KEY, formKey);
+  }
+
+  private void putIfNotNull(UserMetadataHeaders header, String value) {
+    if (value != null) {
+      userMetadata.put(header.getValue(), value);
+    }
   }
 
   public String getId() {

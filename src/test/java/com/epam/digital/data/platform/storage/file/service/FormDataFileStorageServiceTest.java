@@ -31,12 +31,12 @@ import com.epam.digital.data.platform.storage.file.dto.FileMetadataDto;
 import com.epam.digital.data.platform.storage.file.exception.FileNotFoundException;
 import com.epam.digital.data.platform.storage.file.repository.CephFormDataFileRepository;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import lombok.SneakyThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,8 +67,7 @@ class FormDataFileStorageServiceTest {
   }
 
   @Test
-  @SneakyThrows
-  void testGetByFileIdAndProcessInstanceId() {
+  void testGetByFileIdAndProcessInstanceId() throws IOException {
     var fileId = "fileId";
     var procInstId = "procInstId";
     var contentType = "application/png";
@@ -117,7 +116,7 @@ class FormDataFileStorageServiceTest {
     var userMetadata = Map.of("test", "test");
     var fileData = FileDataDto.builder()
         .content(contentBytes)
-        .metadata(new FileMetadataDto(contentType, userMetadata))
+        .metadata(new FileMetadataDto(contentLength, contentType, userMetadata))
         .build();
 
     var metadata = CephObjectMetadata.builder()
@@ -125,7 +124,7 @@ class FormDataFileStorageServiceTest {
         .userMetadata(userMetadata)
         .contentType(contentType)
         .build();
-    when(cephService.put(bucketName, key, contentType, userMetadata, contentBytes)).thenReturn(
+    when(cephService.put(bucketName, key, contentType, contentLength, userMetadata, contentBytes)).thenReturn(
         metadata);
 
     var result = fileStorageService.save(procInstId, fileId, fileData);

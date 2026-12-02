@@ -46,9 +46,10 @@ public class CephFormDataFileRepository implements FormDataFileRepository {
 
   @Override
   public FileMetadataDto put(String key, FileDataDto fileDataDto) {
-    var objectMetadata = cephService.put(cephBucketName, key,
-        fileDataDto.getMetadata().getContentType(), fileDataDto.getMetadata().getUserMetadata(),
-        fileDataDto.getContent());
+    var contentLength = fileDataDto.getMetadata().getContentLength();
+    CephObjectMetadata objectMetadata = cephService.put(cephBucketName, key,
+        fileDataDto.getMetadata().getContentType(), contentLength,
+        fileDataDto.getMetadata().getUserMetadata(), fileDataDto.getContent());
     return toFileMetadataDto(objectMetadata);
   }
 
